@@ -1,103 +1,167 @@
-import Image from "next/image";
+"use client";
+import { useState } from "react";
+import {
+  Box,
+  Button,
+  ToggleButtonGroup,
+  ToggleButton,
+  Checkbox,
+  Container,
+  IconButton,
+  List,
+  ListItem,
+  ListItemText,
+  Paper,
+  Stack,
+  TextField,
+  Typography,
+} from "@mui/material";
+import DeleteIcon from "@mui/icons-material/Delete";
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [todos, setTodos] = useState([
+    { title: "Sample Todo", completed: false, id: 1 },
+  ]);
+  const [deletedTodos, setDeletedTodos] = useState<typeof todos>([]);
+  const [newTodo, setNewTodo] = useState("");
+  const [filter, setFilter] = useState<"all" | "completed" | "uncompleted" | "deleted">("all");
+  const filteredTodos =
+    filter === "deleted"
+      ? deletedTodos
+      : todos
+        .filter((todo) => {
+          if (filter === "all") return true;
+          if (filter === "completed") return todo.completed;
+          if (filter === "uncompleted") return !todo.completed;
+          return true;
+        })
+        .sort((a, b) => {
+          if (filter === "all") {
+            // 未完成的在上面，已完成的在下面
+            return a.completed === b.completed ? 0 : a.completed ? 1 : -1;
+          }
+          return 0;
+        });
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+  return (
+    <Container
+      maxWidth="sm"
+      sx={{ display: "flex", alignItems: "center", minHeight: "100vh" }}
+    >
+      <Paper elevation={6} sx={{ width: "100%", p: 4, borderRadius: 3 }}>
+        <Typography variant="h4" fontWeight="bold" textAlign="center" gutterBottom>
+          Todos
+        </Typography>
+
+        {/* 输入框 + 添加按钮 */}
+        <Stack direction="row" spacing={2} mt={2}>
+          <TextField
+            fullWidth
+            label="Add a new todo..."
+            variant="outlined"
+            value={newTodo}
+            onChange={(e) => setNewTodo(e.target.value)}
+          />
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={() => {
+              if (newTodo.trim()) {
+                setTodos([...todos, { title: newTodo, completed: false, id: Date.now() }]);
+                setNewTodo("");
+              }
+            }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            Add
+          </Button>
+        </Stack>
+        <Stack alignItems="center" mt={2}>
+          <ToggleButtonGroup
+            color="primary"
+            value={filter}
+            exclusive
+            onChange={(event, newFilter) => {
+              setFilter(newFilter);
+            }}
+            aria-label="Platform"
           >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+            <ToggleButton value="all">All</ToggleButton>
+            <ToggleButton value="completed">Completed</ToggleButton>
+            <ToggleButton value="uncompleted">Uncompleted</ToggleButton>
+            <ToggleButton value="deleted">Deleted</ToggleButton>
+          </ToggleButtonGroup>
+        </Stack>
+
+        {/* Todo 列表 */}
+        <List sx={{ mt: 3 }}>
+          {filteredTodos.map((todo) => (
+            <ListItem
+              key={todo.id}
+              secondaryAction={
+                filter !== "deleted" ? (
+                  <IconButton
+                    edge="end"
+                    color="error"
+                    onClick={() => {
+                      setTodos(todos.filter((t) => t.id !== todo.id));
+                      setDeletedTodos([...deletedTodos, todo]);
+                    }}
+                  >
+                    <DeleteIcon />
+                  </IconButton>
+                ) : (
+                  <Button
+                    variant="outlined"
+                    color="success"
+                    onClick={() => {
+                      setDeletedTodos(deletedTodos.filter((t) => t.id !== todo.id));
+                      setTodos([...todos, todo]);
+                    }}
+                  >
+                    Undo
+                  </Button>
+                )
+              }
+            >
+              {filter !== "deleted" && (
+                <Checkbox
+                  edge="start"
+                  checked={todo.completed}
+                  onChange={() => {
+                    setTodos(
+                      todos.map((t) =>
+                        t.id === todo.id ? { ...t, completed: !t.completed } : t
+                      )
+                    );
+                  }}
+                />
+              )}
+              <ListItemText
+                primary={todo.title}
+                sx={{
+                  textDecoration:
+                    filter !== "deleted" && todo.completed ? "line-through" : "none",
+                  color:
+                    filter === "deleted"
+                      ? "text.disabled"
+                      : todo.completed
+                        ? "text.secondary"
+                        : "text.primary",
+                  fontStyle: filter === "deleted" ? "italic" : "normal",
+                }}
+              />
+            </ListItem>
+
+          ))}
+        </List>
+
+        {/* 空状态 */}
+        {filter !== "deleted" && todos.length === 0 && (
+          <Typography textAlign="center" mt={4} color="text.secondary">
+            No todos yet! 🎉
+          </Typography>
+        )}
+      </Paper>
+    </Container>
   );
 }
