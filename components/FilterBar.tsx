@@ -14,8 +14,8 @@ const FilterBar: React.FC<FilterBarProps> = ({ filter, setFilter }) => (
       color="primary"
       value={filter}
       exclusive
-      onChange={(event, newFilter) => {
-        setFilter(newFilter);
+      onChange={(_event, newFilter: FilterType | null) => {
+        if (newFilter) setFilter(newFilter);
       }}
       aria-label="Platform"
     >
