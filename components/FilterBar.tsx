@@ -1,9 +1,11 @@
 import { Stack, ToggleButtonGroup, ToggleButton } from "@mui/material";
 import React from "react";
 
+type FilterType = "all" | "completed" | "uncompleted" | "deleted";
+
 interface FilterBarProps {
-  filter: string;
-  setFilter: (v: any) => void;
+  filter: FilterType;
+  setFilter: (v: FilterType) => void;
 }
 
 const FilterBar: React.FC<FilterBarProps> = ({ filter, setFilter }) => (
